@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaIa - Assistente Pessoal Inteligente</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* MaIa Brand Colors */
+            --maia-menta: #A8E6CF;
+            --maia-azul-claro: #B8D8E8;
+            --maia-bege-creme: #F5E6D3;
+            --maia-rosa-suave: #FFB5C5;
+            
+            /* Tons das cores principais */
+            --maia-menta-dark: #7DC9A8;
+            --maia-azul-dark: #8FB8D0;
+            --maia-rosa-dark: #FF8FA8;
+            
+            /* Cores neutras */
+            --neutral-dark: #4A5568;
+            --neutral-medium: #8B9DA8;
+            --neutral-light: #E8EEF2;
+            --neutral-bg: #F8FAFB;
+            
+            /* Cores semânticas */
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --info: #3B82F6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lexend', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--neutral-bg);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .phone-frame {
+            max-width: 390px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            height: calc(100vh - 40px);
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            background: white;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            background: linear-gradient(135deg, var(--maia-azul-claro) 0%, var(--maia-menta) 100%);
+            justify-content: center;
+            align-items: center;
+            padding: 32px;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .app-title {
+            font-family: 'Nunito', sans-serif;
+            font-size: 48px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .app-subtitle {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 48px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.95);
+            font-size: 16px;
+            margin-bottom: 16px;
+            transition: all 0.3s;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: white;
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            background: white;
+            color: var(--maia-azul-dark);
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            background: var(--maia-bege-creme);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Onboarding Screen */
+        .onboarding-screen {
+            padding: 32px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #E2E8F0;
+            border-radius: 2px;
+            margin-bottom: 32px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--maia-menta) 0%, var(--maia-azul-claro) 100%);
+            transition: width 0.3s;
+        }
+
+        .onboarding-title {
+            font-family: 'Nunito', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--neutral-dark);
+            margin-bottom: 12px;
+        }
+
+        .onboarding-subtitle {
+            font-size: 16px;
+            color: var(--neutral-medium);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .interest-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .interest-card {
+            padding: 20px;
+            border: 2px solid #E2E8F0;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .interest-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .interest-card.selected {
+            border-color: var(--maia-menta);
+            background: linear-gradient(135deg, var(--maia-azul-claro) 0%, var(--maia-menta) 100%);
+            color: white;
+        }
+
+        .interest-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .interest-label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .time-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #E2E8F0;
+            border-radius: 16px;
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--maia-azul-claro) 0%, var(--maia-menta) 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 230, 207, 0.4);
+        }
+
+        /* Header */
+        .header {
+            padding: 20px 24px;
+            background: white;
+            border-bottom: 1px solid #E2E8F0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .greeting {
+            font-family: 'Nunito', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--neutral-dark);
+        }
+
+        .date {
+            font-size: 14px;
+            color: var(--neutral-medium);
+            margin-top: 4px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--maia-azul-claro) 0%, var(--maia-menta) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            padding-bottom: 100px;
+        }
+
+        /* Briefing Card */
+        .briefing-card {
+            background: linear-gradient(135deg, var(--maia-azul-claro) 0%, var(--maia-menta) 100%);
+            border-radius: 24px;
+            padding: 24px;
+            color: white;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(168, 230, 207, 0.3);
+        }
+
+        .briefing-title {
+            font-family: 'Nunito', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .briefing-item {
+            padding: 12px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .briefing-item:first-child {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .briefing-icon {
+            font-size: 20px;
+        }
+
+        .briefing-text {
+            flex: 1;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-family: 'Nunito', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--neutral-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-icon {
+            font-size: 24px;
+        }
+
+        .card-action {
+            background: #F7FAFC;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .card-action:hover {
+            background: #EDF2F7;
+            transform: scale(1.1);
+        }
+
+        .card-content {
+            font-size: 15px;
+            color: #4A5568;
+            line-height: 1.6;
+        }
+
+        .weather-temp {
+            font-size: 42px;
+            font-weight: 700;
+            color: #1A202C;
+            margin-bottom: 8px;
+        }
+
+        .weather-desc {
+            font-size: 16px;
+            color: #718096;
+        }
+
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .event-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: #F7FAFC;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .event-item:hover {
+            background: #EDF2F7;
+        }
+
+        .event-time {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--maia-azul-dark);
+            min-width: 60px;
+        }
+
+        .event-details {
+            flex: 1;
+        }
+
+        .event-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1A202C;
+            margin-bottom: 4px;
+        }
+
+        .event-location {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .news-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .news-source {
+            font-size: 12px;
+            color: var(--maia-azul-dark);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .news-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1A202C;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .news-time {
+            font-size: 12px;
+            color: #A0AEC0;
+        }
+
+        /* Analytics Screen */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1A202C;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            color: #10B981;
+            margin-top: 8px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 16px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1A202C;
+            margin-bottom: 16px;
+        }
+
+        .chart-bars {
+            display: flex;
+            gap: 8px;
+            height: 120px;
+            align-items: flex-end;
+            margin-bottom: 8px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--maia-azul-claro) 0%, var(--maia-menta) 100%);
+            border-radius: 6px 6px 0 0;
+            transition: all 0.3s;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+            transform: translateY(-4px);
+        }
+
+        .chart-labels {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chart-label {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            color: #718096;
+        }
+
+        .focus-card {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+
+        .focus-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .focus-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .focus-toggle {
+            width: 56px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .focus-toggle.active {
+            background: white;
+        }
+
+        .focus-toggle-knob {
+            width: 28px;
+            height: 28px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+        }
+
+        .focus-toggle.active .focus-toggle-knob {
+            left: 26px;
+            background: var(--maia-menta);
+        }
+
+        .focus-description {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 16px;
+        }
+
+        .blocked-apps {
+            display: none;
+            gap: 12px;
+        }
+
+        .blocked-apps.active {
+            display: flex;
+        }
+
+        .blocked-app {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .blocked-app-icon {
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .blocked-app-name {
+            font-size: 12px;
+        }
+
+        .app-usage-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .app-usage-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .app-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .app-info {
+            flex: 1;
+        }
+
+        .app-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1A202C;
+            margin-bottom: 4px;
+        }
+
+        .app-time {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 4px;
+        }
+
+        .app-bar {
+            width: 100%;
+            height: 4px;
+            background: #E2E8F0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .app-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        .app-bar-fill.productive {
+            background: #10B981;
+        }
+
+        .app-bar-fill.neutral {
+            background: #F59E0B;
+        }
+
+        .app-bar-fill.distracting {
+            background: #EF4444;
+        }
+
+        /* Chat Screen */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+            position: relative;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-maia {
+            background: #F7FAFC;
+            color: #1A202C;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-user {
+            background: linear-gradient(135deg, var(--maia-azul-claro) 0%, var(--maia-menta) 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #A0AEC0;
+            margin-top: 6px;
+        }
+
+        .message-user .message-time {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            padding: 14px 18px;
+            background: #F7FAFC;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+            gap: 6px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #A0AEC0;
+            border-radius: 50%;
+            animation: typingDot 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingDot {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 8px;
+            padding: 0 24px 12px;
+            overflow-x: auto;
+        }
+
+        .suggestions::-webkit-scrollbar {
+            display: none;
+        }
+
+        .suggestion-chip {
+            padding: 10px 16px;
+            background: #F7FAFC;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #4A5568;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #E2E8F0;
+        }
+
+        .suggestion-chip:hover {
+            background: #EDF2F7;
+            transform: translateY(-2px);
+        }
+
+        .chat-input-container {
+            padding: 16px 24px 24px;
+            background: white;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #E2E8F0;
+            border-radius: 24px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--maia-menta);
+        }
+
+        .chat-send-btn {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--maia-azul-claro) 0%, var(--maia-menta) 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(168, 230, 207, 0.4);
+        }
+
+        .chat-send-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Settings Screen */
+        .settings-section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #A0AEC0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            padding: 0 4px;
+        }
+
+        .settings-item {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .settings-item:hover {
+            background: #F7FAFC;
+            transform: translateX(4px);
+        }
+
+        .settings-item-left {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .settings-item-icon {
+            width: 40px;
+            height: 40px;
+            background: #F7FAFC;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .settings-item-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings-item-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1A202C;
+            margin-bottom: 2px;
+        }
+
+        .settings-item-subtitle {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .settings-toggle {
+            width: 51px;
+            height: 31px;
+            background: #CBD5E0;
+            border-radius: 16px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .settings-toggle.active {
+            background: var(--maia-menta);
+        }
+
+        .settings-toggle-knob {
+            width: 27px;
+            height: 27px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .settings-toggle.active .settings-toggle-knob {
+            left: 22px;
+        }
+
+        .settings-arrow {
+            color: #CBD5E0;
+            font-size: 20px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 18px;
+            background: #FEE2E2;
+            color: #DC2626;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 24px;
+        }
+
+        .logout-btn:hover {
+            background: #FECACA;
+            transform: translateY(-2px);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #E2E8F0;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 24px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 8px 16px;
+            border-radius: 12px;
+        }
+
+        .nav-item:hover {
+            background: #F7FAFC;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.1);
+        }
+
+        .nav-item.active .nav-label {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            transition: all 0.3s;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            color: #718096;
+            transition: all 0.3s;
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E0;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A0AEC0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 420px) {
+            .phone-frame {
+                margin: 0;
+                border-radius: 0;
+                height: 100vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <!-- Login Screen -->
+        <div class="screen login-screen active" id="loginScreen">
+            <div style="text-align: center;">
+                <div class="logo">🤖</div>
+                <div class="app-title">MaIa</div>
+                <div class="app-subtitle">Sua Assistente Pessoal Inteligente</div>
+                <input type="text" class="login-input" id="userName" placeholder="Seu nome" />
+                <input type="text" class="login-input" id="userCity" placeholder="Sua cidade" />
+                <button class="btn-primary" onclick="startOnboarding()">Começar</button>
+            </div>
+        </div>
+
+        <!-- Onboarding Screen -->
+        <div class="screen" id="onboardingScreen">
+            <div style="flex: 1; overflow-y: auto; padding: 32px;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 33%;"></div>
+                </div>
+
+                <!-- Step 1: Interests -->
+                <div id="step1">
+                    <div class="onboarding-title">O que te interessa?</div>
+                    <div class="onboarding-subtitle">Selecione seus tópicos favoritos para personalizar seu briefing diário</div>
+                    
+                    <div class="interest-grid">
+                        <div class="interest-card" onclick="toggleInterest(this, 'Tecnologia')">
+                            <div class="interest-icon">💻</div>
+                            <div class="interest-label">Tecnologia</div>
+                        </div>
+                        <div class="interest-card" onclick="toggleInterest(this, 'Negócios')">
+                            <div class="interest-icon">📊</div>
+                            <div class="interest-label">Negócios</div>
+                        </div>
+                        <div class="interest-card" onclick="toggleInterest(this, 'Esportes')">
+                            <div class="interest-icon">⚽</div>
+                            <div class="interest-label">Esportes</div>
+                        </div>
+                        <div class="interest-card" onclick="toggleInterest(this, 'Saúde')">
+                            <div class="interest-icon">🏃</div>
+                            <div class="interest-label">Saúde</div>
+                        </div>
+                        <div class="interest-card" onclick="toggleInterest(this, 'Entretenimento')">
+                            <div class="interest-icon">🎬</div>
+                            <div class="interest-label">Entretenimento</div>
+                        </div>
+                        <div class="interest-card" onclick="toggleInterest(this, 'Política')">
+                            <div class="interest-icon">🏛️</div>
+                            <div class="interest-label">Política</div>
+                        </div>
+                    </div>
+
+                    <button class="btn-secondary" onclick="nextStep(2)">Continuar</button>
+                </div>
+
+                <!-- Step 2: Briefing Time -->
+                <div id="step2" class="hidden">
+                    <div class="onboarding-title">Quando quer seu briefing?</div>
+                    <div class="onboarding-subtitle">Escolha o melhor horário para receber seu resumo diário</div>
+                    
+                    <input type="time" class="time-input" id="briefingTime" value="07:00" />
+                    
+                    <div style="margin-bottom: 24px;">
+                        <div style="font-size: 14px; color: #718096; margin-bottom: 12px;">Notificações em:</div>
+                        <div class="interest-grid">
+                            <div class="interest-card selected">
+                                <div class="interest-icon">🌅</div>
+                                <div class="interest-label">Manhã</div>
+                            </div>
+                            <div class="interest-card">
+                                <div class="interest-icon">☀️</div>
+                                <div class="interest-label">Meio-dia</div>
+                            </div>
+                            <div class="interest-card">
+                                <div class="interest-icon">🌙</div>
+                                <div class="interest-label">Noite</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn-secondary" onclick="nextStep(3)">Continuar</button>
+                </div>
+
+                <!-- Step 3: Permissions -->
+                <div id="step3" class="hidden">
+                    <div class="onboarding-title">Permissões</div>
+                    <div class="onboarding-subtitle">Para funcionar melhor, MaIa precisa de algumas permissões</div>
+                    
+                    <div class="interest-grid" style="grid-template-columns: 1fr;">
+                        <div class="interest-card" style="padding: 24px; text-align: left;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 20px; margin-bottom: 8px;">📅</div>
+                                    <div style="font-weight: 600; margin-bottom: 4px;">Calendário</div>
+                                    <div style="font-size: 13px; color: #718096;">Sincronizar compromissos</div>
+                                </div>
+                                <div style="color: #10B981; font-size: 24px;">✓</div>
+                            </div>
+                        </div>
+                        <div class="interest-card" style="padding: 24px; text-align: left;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 20px; margin-bottom: 8px;">🔔</div>
+                                    <div style="font-weight: 600; margin-bottom: 4px;">Notificações</div>
+                                    <div style="font-size: 13px; color: #718096;">Receber briefings e alertas</div>
+                                </div>
+                                <div style="color: #10B981; font-size: 24px;">✓</div>
+                            </div>
+                        </div>
+                        <div class="interest-card" style="padding: 24px; text-align: left;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 20px; margin-bottom: 8px;">📍</div>
+                                    <div style="font-weight: 600; margin-bottom: 4px;">Localização</div>
+                                    <div style="font-size: 13px; color: #718096;">Clima e notícias locais</div>
+                                </div>
+                                <div style="color: #10B981; font-size: 24px;">✓</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn-secondary" onclick="finishOnboarding()">Começar a usar!</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Screen -->
+        <div class="screen" id="homeScreen">
+            <div class="header">
+                <div>
+                    <div class="greeting" id="greetingText">Olá, Usuário!</div>
+                    <div class="date" id="dateText">terça-feira, 28 de outubro</div>
+                </div>
+                <div class="avatar" id="avatarText">U</div>
+            </div>
+
+            <div class="main-content">
+                <!-- Briefing Card -->
+                <div class="briefing-card">
+                    <div class="briefing-title">☀️ Seu Briefing de Hoje</div>
+                    <div class="briefing-item">
+                        <div class="briefing-icon">📅</div>
+                        <div class="briefing-text">Você tem <strong>4 compromissos</strong> agendados hoje. Próximo às 10:00.</div>
+                    </div>
+                    <div class="briefing-item">
+                        <div class="briefing-icon">🌤️</div>
+                        <div class="briefing-text">Clima: <strong>25°C</strong>, parcialmente nublado. Boa hora para aquela caminhada!</div>
+                    </div>
+                    <div class="briefing-item">
+                        <div class="briefing-icon">📰</div>
+                        <div class="briefing-text">Principais notícias: Avanços em IA, nova política econômica, e muito mais.</div>
+                    </div>
+                    <div class="briefing-item">
+                        <div class="briefing-icon">💡</div>
+                        <div class="briefing-text"><strong>Dica:</strong> Bloqueie 30min para foco profundo antes do almoço.</div>
+                    </div>
+                </div>
+
+                <!-- Weather Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon">🌤️</div>
+                            Clima
+                        </div>
+                        <button class="card-action">⚙️</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="weather-temp">25°C</div>
+                        <div class="weather-desc">Parcialmente nublado em Itajaí</div>
+                        <div style="margin-top: 16px; display: flex; justify-content: space-between; font-size: 13px; color: #718096;">
+                            <div>💧 65%</div>
+                            <div>💨 12 km/h</div>
+                            <div>☀️ UV 7</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Schedule Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon">📅</div>
+                            Agenda de Hoje
+                        </div>
+                        <button class="card-action">+</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="event-list">
+                            <div class="event-item">
+                                <div class="event-time">10:00</div>
+                                <div class="event-details">
+                                    <div class="event-title">Reunião com Cliente</div>
+                                    <div class="event-location">📍 Sala 302</div>
+                                </div>
+                            </div>
+                            <div class="event-item">
+                                <div class="event-time">14:30</div>
+                                <div class="event-details">
+                                    <div class="event-title">Apresentação Projeto</div>
+                                    <div class="event-location">💻 Google Meet</div>
+                                </div>
+                            </div>
+                            <div class="event-item">
+                                <div class="event-time">16:00</div>
+                                <div class="event-details">
+                                    <div class="event-title">Revisão de Sprint</div>
+                                    <div class="event-location">📍 Escritório</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- News Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon">📰</div>
+                            Notícias
+                        </div>
+                        <button class="card-action">⚙️</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="news-item">
+                            <div class="news-source">TECNOLOGIA</div>
+                            <div class="news-title">Nova versão do Claude AI apresenta melhorias significativas</div>
+                            <div class="news-time">há 2 horas</div>
+                        </div>
+                        <div class="news-item">
+                            <div class="news-source">NEGÓCIOS</div>
+                            <div class="news-title">Startups brasileiras recebem investimento recorde em 2025</div>
+                            <div class="news-time">há 4 horas</div>
+                        </div>
+                        <div class="news-item">
+                            <div class="news-source">ESPORTES</div>
+                            <div class="news-title">Seleção brasileira se prepara para próxima partida</div>
+                            <div class="news-time">há 6 horas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item active" onclick="showScreen('homeScreen')">
+                    <div class="nav-icon">🏠</div>
+                    <div class="nav-label">Início</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('analyticsScreen')">
+                    <div class="nav-icon">📊</div>
+                    <div class="nav-label">Analytics</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('chatScreen')">
+                    <div class="nav-icon">💬</div>
+                    <div class="nav-label">Chat</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('settingsScreen')">
+                    <div class="nav-icon">⚙️</div>
+                    <div class="nav-label">Config</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Screen -->
+        <div class="screen" id="analyticsScreen">
+            <div class="header">
+                <div>
+                    <div class="greeting">Produtividade</div>
+                    <div class="date" id="dateText2">terça-feira, 28 de outubro</div>
+                </div>
+                <button class="card-action" style="width: 40px; height: 40px;">📅</button>
+            </div>
+
+            <div class="main-content">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">87%</div>
+                        <div class="stat-label">Foco</div>
+                        <div class="stat-change">↑ 12% vs ontem</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">6.2h</div>
+                        <div class="stat-label">Produtivo</div>
+                        <div class="stat-change">↑ 45min vs ontem</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Tarefas</div>
+                        <div class="stat-change">9 concluídas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Reuniões</div>
+                        <div class="stat-change">2h 30min total</div>
+                    </div>
+                </div>
+
+                <!-- Focus Mode Card -->
+                <div class="focus-card">
+                    <div class="focus-header">
+                        <div class="focus-title">🎯 Modo Foco</div>
+                        <div class="focus-toggle" id="focusToggle" onclick="toggleFocus()">
+                            <div class="focus-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="focus-description">
+                        Bloqueia apps e notificações para máxima concentração
+                    </div>
+                    <div class="blocked-apps" id="blockedApps">
+                        <div class="blocked-app">
+                            <div class="blocked-app-icon">📱</div>
+                            <div class="blocked-app-name">Instagram</div>
+                        </div>
+                        <div class="blocked-app">
+                            <div class="blocked-app-icon">📺</div>
+                            <div class="blocked-app-name">YouTube</div>
+                        </div>
+                        <div class="blocked-app">
+                            <div class="blocked-app-icon">🎮</div>
+                            <div class="blocked-app-name">Games</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Chart -->
+                <div class="chart-card">
+                    <div class="chart-title">Produtividade Semanal</div>
+                    <div class="chart-bars">
+                        <div class="chart-bar" style="height: 65%;"></div>
+                        <div class="chart-bar" style="height: 78%;"></div>
+                        <div class="chart-bar" style="height: 82%;"></div>
+                        <div class="chart-bar" style="height: 71%;"></div>
+                        <div class="chart-bar" style="height: 88%;"></div>
+                        <div class="chart-bar" style="height: 45%;"></div>
+                        <div class="chart-bar" style="height: 52%;"></div>
+                    </div>
+                    <div class="chart-labels">
+                        <div class="chart-label">SEG</div>
+                        <div class="chart-label">TER</div>
+                        <div class="chart-label">QUA</div>
+                        <div class="chart-label">QUI</div>
+                        <div class="chart-label">SEX</div>
+                        <div class="chart-label">SÁB</div>
+                        <div class="chart-label">DOM</div>
+                    </div>
+                </div>
+
+                <!-- App Usage -->
+                <div class="chart-card">
+                    <div class="chart-title">Uso de Apps Hoje</div>
+                    <div class="app-usage-list">
+                        <div class="app-usage-item">
+                            <div class="app-icon" style="background: #1DA1F2;">🐦</div>
+                            <div class="app-info">
+                                <div class="app-name">Twitter</div>
+                                <div class="app-time">2h 15min</div>
+                                <div class="app-bar">
+                                    <div class="app-bar-fill distracting" style="width: 75%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="app-usage-item">
+                            <div class="app-icon" style="background: #25D366;">💬</div>
+                            <div class="app-info">
+                                <div class="app-name">WhatsApp</div>
+                                <div class="app-time">1h 30min</div>
+                                <div class="app-bar">
+                                    <div class="app-bar-fill neutral" style="width: 50%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="app-usage-item">
+                            <div class="app-icon" style="background: #4A154B;">💼</div>
+                            <div class="app-info">
+                                <div class="app-name">Slack</div>
+                                <div class="app-time">45min</div>
+                                <div class="app-bar">
+                                    <div class="app-bar-fill productive" style="width: 40%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="app-usage-item">
+                            <div class="app-icon" style="background: #667eea;">💻</div>
+                            <div class="app-info">
+                                <div class="app-name">VS Code</div>
+                                <div class="app-time">4h 20min</div>
+                                <div class="app-bar">
+                                    <div class="app-bar-fill productive" style="width: 90%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="showScreen('homeScreen')">
+                    <div class="nav-icon">🏠</div>
+                    <div class="nav-label">Início</div>
+                </div>
+                <div class="nav-item active" onclick="showScreen('analyticsScreen')">
+                    <div class="nav-icon">📊</div>
+                    <div class="nav-label">Analytics</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('chatScreen')">
+                    <div class="nav-icon">💬</div>
+                    <div class="nav-label">Chat</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('settingsScreen')">
+                    <div class="nav-icon">⚙️</div>
+                    <div class="nav-label">Config</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Screen -->
+        <div class="screen" id="chatScreen">
+            <div class="header">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="avatar" style="width: 40px; height: 40px; font-size: 18px;">M</div>
+                    <div>
+                        <div style="font-size: 16px; font-weight: 600; color: #1A202C;">MaIa</div>
+                        <div style="font-size: 12px; color: #10B981;">● Online</div>
+                    </div>
+                </div>
+                <button class="card-action" style="width: 40px; height: 40px;">ℹ️</button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message message-maia">
+                    Olá! Como posso ajudar você hoje? 😊
+                    <div class="message-time">Agora</div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+
+            <div class="suggestions">
+                <div class="suggestion-chip" onclick="sendQuickMessage('Qual meu próximo compromisso?')">📅 Próximo compromisso</div>
+                <div class="suggestion-chip" onclick="sendQuickMessage('Como está o tempo?')">🌤️ Clima</div>
+                <div class="suggestion-chip" onclick="sendQuickMessage('Agendar reunião amanhã às 14h')">➕ Agendar reunião</div>
+                <div class="suggestion-chip" onclick="sendQuickMessage('Resumo do dia')">📊 Resumo</div>
+            </div>
+
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Digite sua mensagem..." />
+                    <button class="chat-send-btn" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="showScreen('homeScreen')">
+                    <div class="nav-icon">🏠</div>
+                    <div class="nav-label">Início</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('analyticsScreen')">
+                    <div class="nav-icon">📊</div>
+                    <div class="nav-label">Analytics</div>
+                </div>
+                <div class="nav-item active" onclick="showScreen('chatScreen')">
+                    <div class="nav-icon">💬</div>
+                    <div class="nav-label">Chat</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('settingsScreen')">
+                    <div class="nav-icon">⚙️</div>
+                    <div class="nav-label">Config</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div class="screen" id="settingsScreen">
+            <div class="header">
+                <div>
+                    <div class="greeting">Configurações</div>
+                    <div class="date">Personalize sua experiência</div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <!-- Account Section -->
+                <div class="settings-section">
+                    <div class="section-title">CONTA</div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">👤</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Perfil</div>
+                                <div class="settings-item-subtitle" id="profileName">Usuário</div>
+                            </div>
+                        </div>
+                        <div class="settings-arrow">›</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">📍</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Localização</div>
+                                <div class="settings-item-subtitle" id="profileCity">Itajaí, SC</div>
+                            </div>
+                        </div>
+                        <div class="settings-arrow">›</div>
+                    </div>
+                </div>
+
+                <!-- Preferences Section -->
+                <div class="settings-section">
+                    <div class="section-title">PREFERÊNCIAS</div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">🔔</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Notificações</div>
+                                <div class="settings-item-subtitle">Push, email e SMS</div>
+                            </div>
+                        </div>
+                        <div class="settings-toggle active" onclick="toggleSetting(this)">
+                            <div class="settings-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">⏰</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Briefing Matinal</div>
+                                <div class="settings-item-subtitle">Todos os dias às 07:00</div>
+                            </div>
+                        </div>
+                        <div class="settings-arrow">›</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">🎯</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Modo Foco Automático</div>
+                                <div class="settings-item-subtitle">Durante reuniões</div>
+                            </div>
+                        </div>
+                        <div class="settings-toggle" onclick="toggleSetting(this)">
+                            <div class="settings-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">🌙</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Modo Escuro</div>
+                                <div class="settings-item-subtitle">Tema do aplicativo</div>
+                            </div>
+                        </div>
+                        <div class="settings-toggle" onclick="toggleSetting(this)">
+                            <div class="settings-toggle-knob"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Integrations Section -->
+                <div class="settings-section">
+                    <div class="section-title">INTEGRAÇÕES</div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">📅</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Google Calendar</div>
+                                <div class="settings-item-subtitle">Conectado</div>
+                            </div>
+                        </div>
+                        <div class="settings-arrow">›</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">📧</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Gmail</div>
+                                <div class="settings-item-subtitle">Não conectado</div>
+                            </div>
+                        </div>
+                        <div class="settings-arrow">›</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">💼</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Slack</div>
+                                <div class="settings-item-subtitle">Não conectado</div>
+                            </div>
+                        </div>
+                        <div class="settings-arrow">›</div>
+                    </div>
+                </div>
+
+                <!-- About Section -->
+                <div class="settings-section">
+                    <div class="section-title">SOBRE</div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">📖</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Tutorial</div>
+                                <div class="settings-item-subtitle">Como usar MaIa</div>
+                            </div>
+                        </div>
+                        <div class="settings-arrow">›</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">❓</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Ajuda & Suporte</div>
+                                <div class="settings-item-subtitle">FAQ e contato</div>
+                            </div>
+                        </div>
+                        <div class="settings-arrow">›</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">🔒</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Privacidade</div>
+                                <div class="settings-item-subtitle">Termos e política</div>
+                            </div>
+                        </div>
+                        <div class="settings-arrow">›</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <div class="settings-item-icon">ℹ️</div>
+                            <div class="settings-item-text">
+                                <div class="settings-item-title">Versão</div>
+                                <div class="settings-item-subtitle">1.0.0 (Beta)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="logout-btn" onclick="logout()">🚪 Sair da Conta</button>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="showScreen('homeScreen')">
+                    <div class="nav-icon">🏠</div>
+                    <div class="nav-label">Início</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('analyticsScreen')">
+                    <div class="nav-icon">📊</div>
+                    <div class="nav-label">Analytics</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('chatScreen')">
+                    <div class="nav-icon">💬</div>
+                    <div class="nav-label">Chat</div>
+                </div>
+                <div class="nav-item active" onclick="showScreen('settingsScreen')">
+                    <div class="nav-icon">⚙️</div>
+                    <div class="nav-label">Config</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global State
+        let userData = {
+            name: '',
+            city: '',
+            interests: [],
+            briefingTime: '07:00',
+            events: []
+        };
+
+        let currentStep = 1;
+
+        // Initialize
+        updateDateTime();
+        setInterval(updateDateTime, 60000); // Update every minute
+
+        // Login
+        function startOnboarding() {
+            const name = document.getElementById('userName').value.trim();
+            const city = document.getElementById('userCity').value.trim();
+            
+            if (!name || !city) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+
+            userData.name = name;
+            userData.city = city;
+
+            // Update UI with user data
+            document.getElementById('greetingText').textContent = `Olá, ${name}!`;
+            document.getElementById('avatarText').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('profileName').textContent = name;
+            document.getElementById('profileCity').textContent = city;
+
+            showScreen('onboardingScreen');
+        }
+
+        // Onboarding
+        function toggleInterest(card, interest) {
+            card.classList.toggle('selected');
+            
+            const index = userData.interests.indexOf(interest);
+            if (index > -1) {
+                userData.interests.splice(index, 1);
+            } else {
+                userData.interests.push(interest);
+            }
+        }
+
+        function nextStep(step) {
+            if (step === 2 && userData.interests.length === 0) {
+                alert('Selecione pelo menos um interesse!');
+                return;
+            }
+
+            // Hide current step
+            document.getElementById(`step${currentStep}`).classList.add('hidden');
+            
+            // Show next step
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            currentStep = step;
+
+            // Update progress bar
+            const progress = (step / 3) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function finishOnboarding() {
+            userData.briefingTime = document.getElementById('briefingTime').value;
+            showScreen('homeScreen');
+        }
+
+        // Chat
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Show typing indicator
+            const typing = document.getElementById('typingIndicator');
+            typing.classList.add('active');
+
+            // Simulate AI response
+            setTimeout(() => {
+                typing.classList.remove('active');
+                
+                const lowerMessage = message.toLowerCase();
+                let response = '';
+                
+                // Detectar intenção de agendamento
+                if (lowerMessage.includes('agendar') || lowerMessage.includes('marcar') || 
+                    lowerMessage.includes('reunião') || lowerMessage.includes('compromisso')) {
+                    response = handleScheduleIntent(message);
+                }
+                // Outros comandos
+                else if (lowerMessage.includes('próximo') && lowerMessage.includes('compromisso')) {
+                    response = 'Seu próximo compromisso é às 10:00: Reunião com Cliente na Sala 302. 📅';
+                }
+                else if (lowerMessage.includes('clima') || lowerMessage.includes('tempo')) {
+                    response = 'O clima em ' + userData.city + ' está agradável hoje! 25°C e parcialmente nublado. ☀️';
+                }
+                else if (lowerMessage.includes('resumo')) {
+                    response = 'Você tem 4 compromissos hoje, 87% de foco e já completou 9 de 12 tarefas. Continue assim! 💪';
+                }
+                else if (lowerMessage.includes('lembrete')) {
+                    response = 'Claro! Sobre o que você gostaria de ser lembrado? ⏰';
+                }
+                else {
+                    response = 'Entendi! Como posso ajudar com isso? 🤔 Você pode me pedir para: agendar reuniões, verificar o clima, ver seu próximo compromisso, ou fazer um resumo do dia.';
+                }
+
+                addMessage(response, 'maia');
+            }, 1500);
+        }
+
+        function handleScheduleIntent(message) {
+            // Extrai informações básicas da mensagem
+            const lowerMsg = message.toLowerCase();
+            
+            // Detecta o título
+            let title = 'Nova Reunião';
+            if (lowerMsg.includes('reunião com')) {
+                const match = message.match(/reunião com ([^,\.]+)/i);
+                if (match) title = 'Reunião com ' + match[1].trim();
+            } else if (lowerMsg.includes('agendar')) {
+                const match = message.match(/agendar (.+?)(?:para|às|em|no|na)/i);
+                if (match) title = match[1].trim();
+            }
+            
+            // Detecta horário
+            let time = '';
+            const timeMatch = message.match(/(\d{1,2}):?(\d{2})?(?:h)?/);
+            if (timeMatch) {
+                const hour = timeMatch[1].padStart(2, '0');
+                const minute = timeMatch[2] || '00';
+                time = `${hour}:${minute}`;
+            }
+            
+            // Detecta data
+            let dateStr = 'hoje';
+            if (lowerMsg.includes('amanhã')) dateStr = 'amanhã';
+            if (lowerMsg.includes('segunda')) dateStr = 'segunda-feira';
+            if (lowerMsg.includes('terça')) dateStr = 'terça-feira';
+            if (lowerMsg.includes('quarta')) dateStr = 'quarta-feira';
+            if (lowerMsg.includes('quinta')) dateStr = 'quinta-feira';
+            if (lowerMsg.includes('sexta')) dateStr = 'sexta-feira';
+            
+            // Cria o evento
+            const newEvent = {
+                id: 'event_' + Date.now(),
+                title: title,
+                time: time || '14:00',
+                date: dateStr,
+                location: 'A definir'
+            };
+            
+            userData.events.push(newEvent);
+            
+            // Resposta confirmando
+            if (time) {
+                return `✅ Perfeito! Agendei "${title}" para ${dateStr} às ${time}. Você receberá uma notificação 15 minutos antes. Posso ajudar com mais alguma coisa?`;
+            } else {
+                return `✅ Entendi! Para agendar "${title}" ${dateStr}, preciso saber o horário. Que horas seria melhor?`;
+            }
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('chatInput').value = message;
+            sendMessage();
+        }
+
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${sender}`;
+            
+            const time = getCurrentTime();
+            messageDiv.innerHTML = `
+                ${text}
+                <div class="message-time">${time}</div>
+            `;
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Analytics - Focus Mode
+        function toggleFocus() {
+            const toggle = document.getElementById('focusToggle');
+            const blockedApps = document.getElementById('blockedApps');
+            
+            toggle.classList.toggle('active');
+            blockedApps.classList.toggle('active');
+
+            if (toggle.classList.contains('active')) {
+                // Show notification
+                setTimeout(() => {
+                    addMessage('Modo Foco ativado! Apps bloqueados: Instagram, YouTube, Games. 🎯', 'maia');
+                }, 500);
+            }
+        }
+
+        // Settings
+        function toggleSetting(toggle) {
+            toggle.classList.toggle('active');
+        }
+
+        function logout() {
+            if (confirm('Tem certeza que deseja sair?')) {
+                userData = { name: '', city: '', events: [], interests: [], briefingTime: '07:00' };
+                showScreen('loginScreen');
+                document.getElementById('userName').value = '';
+                document.getElementById('userCity').value = '';
+            }
+        }
+
+        // Utilities
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+
+            // Update nav active state
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            const navItems = document.querySelectorAll('.nav-item');
+            if (screenId === 'homeScreen' && navItems[0]) navItems[0].classList.add('active');
+            if (screenId === 'analyticsScreen' && navItems[1]) navItems[1].classList.add('active');
+            if (screenId === 'chatScreen' && navItems[2]) navItems[2].classList.add('active');
+            if (screenId === 'settingsScreen' && navItems[3]) navItems[3].classList.add('active');
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('pt-BR', { 
+                weekday: 'long', 
+                day: 'numeric', 
+                month: 'long' 
+            });
+            
+            const dateElements = document.querySelectorAll('#dateText, #dateText2');
+            dateElements.forEach(el => {
+                if (el) el.textContent = dateStr;
+            });
+        }
+
+        // Handle enter key in chat
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
